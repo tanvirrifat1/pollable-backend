@@ -1,0 +1,390 @@
+/* ── Clean Table Styles for all Admin Change-List pages ── */
+
+/* Container card */
+#content-main .module,
+.results {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+
+/* Change list table */
+#result_list,
+.change-list table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 13px;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Header row */
+#result_list thead th,
+#result_list thead td.action-checkbox-column {
+  background: #1976D2;
+  color: #fff !important;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 12px 14px;
+  border: none;
+  white-space: nowrap;
+}
+
+#result_list thead th a,
+#result_list thead th a:link,
+#result_list thead th a:visited {
+  color: #fff !important;
+  text-decoration: none;
+}
+
+#result_list thead th.sorted a {
+  color: #BBDEFB !important;
+}
+
+/* Sort indicator arrows */
+#result_list thead th.sorted .text span:after {
+  content: " ▲";
+  font-size: 10px;
+}
+#result_list thead th.descending .text span:after {
+  content: " ▼";
+}
+
+/* Body rows */
+#result_list tbody tr {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.15s ease;
+}
+
+#result_list tbody tr:last-child {
+  border-bottom: none;
+}
+
+#result_list tbody tr:hover {
+  background: #E3F2FD !important;
+}
+
+#result_list tbody tr.selected {
+  background: #BBDEFB !important;
+}
+
+/* Alternating row colors */
+#result_list tbody tr:nth-child(even) {
+  background: #FAFAFA;
+}
+
+/* Cells */
+#result_list tbody td,
+#result_list tbody th {
+  padding: 10px 14px;
+  vertical-align: middle;
+  border: none;
+  color: #333;
+  line-height: 1.4;
+}
+
+/* Action checkbox column */
+#result_list input[type="checkbox"] {
+  accent-color: #1976D2;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+/* Pagination */
+.paginator {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #555;
+}
+
+.paginator a,
+.paginator .this-page {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin: 0 2px;
+  text-decoration: none;
+  font-weight: 600;
+  border: 1px solid #ddd;
+}
+
+.paginator a {
+  background: #fff;
+  color: #1976D2;
+}
+
+.paginator a:hover {
+  background: #1976D2;
+  color: #fff;
+  border-color: #1976D2;
+}
+
+.paginator .this-page {
+  background: #1976D2;
+  color: #fff;
+  border-color: #1976D2;
+}
+
+/* Search bar */
+#changelist-search input[type="text"] {
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  padding: 7px 12px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+#changelist-search input[type="text"]:focus {
+  border-color: #1976D2;
+  box-shadow: 0 0 0 3px rgba(25,118,210,0.1);
+}
+
+#changelist-search input[type="submit"] {
+  background: #1976D2;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+  margin-left: 4px;
+}
+
+#changelist-search input[type="submit"]:hover {
+  background: #1565C0;
+}
+
+/* Action bar */
+.actions {
+  background: #F5F5F5;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actions select {
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.actions button[type="submit"] {
+  background: #1976D2;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.actions button[type="submit"]:hover {
+  background: #1565C0;
+}
+
+/* Add button */
+.object-tools a.addlink {
+  background: #4CAF50;
+  color: #fff;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 13px;
+  transition: background 0.2s;
+}
+
+.object-tools a.addlink:hover {
+  background: #388E3C;
+}
+
+/* Filter sidebar */
+#changelist-filter {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  padding: 0;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+#changelist-filter h2 {
+  background: #1976D2;
+  color: #fff;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+
+#changelist-filter h3 {
+  padding: 8px 14px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #888;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+#changelist-filter ul {
+  list-style: none;
+  padding: 4px 14px 10px;
+  margin: 0;
+}
+
+#changelist-filter ul li a {
+  color: #1976D2;
+  text-decoration: none;
+  display: block;
+  padding: 3px 0;
+}
+
+#changelist-filter ul li.selected a {
+  font-weight: 700;
+  color: #1565C0;
+}
+
+/* Keep all changelist columns visible on narrow screens */
+@media (max-width: 1024px) {
+  #changelist #result_list {
+    min-width: 900px;
+  }
+
+  #changelist #result_list thead th,
+  #changelist #result_list tbody td,
+  #changelist #result_list tbody th {
+    display: table-cell !important;
+  }
+
+  #changelist .results {
+    overflow-x: auto;
+  }
+}
+
+/* ── Jazzmin Sidebar Refresh ── */
+:root {
+  --sb-bg-1: #0f172a;
+  --sb-bg-2: #1e293b;
+  --sb-item: rgba(148, 163, 184, 0.12);
+  --sb-item-hover: rgba(59, 130, 246, 0.18);
+  --sb-item-active: linear-gradient(135deg, #0ea5e9, #2563eb);
+  --sb-text: #e2e8f0;
+  --sb-text-muted: #94a3b8;
+}
+
+body .main-sidebar {
+  background: linear-gradient(180deg, var(--sb-bg-1), var(--sb-bg-2)) !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+body .main-sidebar .brand-link {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(2, 6, 23, 0.35);
+  backdrop-filter: blur(4px);
+}
+
+body .main-sidebar .brand-link .brand-text {
+  color: var(--sb-text) !important;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+body .main-sidebar .sidebar {
+  padding-top: 10px;
+}
+
+body .main-sidebar .nav-sidebar > .nav-item {
+  margin: 2px 10px;
+}
+
+body .main-sidebar .nav-sidebar .nav-link {
+  border-radius: 10px;
+  color: var(--sb-text-muted) !important;
+  transition: all 0.2s ease;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+body .main-sidebar .nav-sidebar .nav-link .nav-icon,
+body .main-sidebar .nav-sidebar .nav-link p {
+  color: inherit !important;
+}
+
+body .main-sidebar .nav-sidebar .nav-link:hover {
+  background: var(--sb-item-hover) !important;
+  color: var(--sb-text) !important;
+  transform: translateX(2px);
+}
+
+body .main-sidebar .nav-sidebar .nav-link.active,
+body .main-sidebar .nav-sidebar .menu-open > .nav-link {
+  background: var(--sb-item-active) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.28);
+}
+
+body .main-sidebar .nav-sidebar .menu-open > .nav-link {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+body .main-sidebar .nav-treeview {
+  margin-top: 6px;
+  margin-left: 8px;
+  border-left: 1px dashed rgba(148, 163, 184, 0.3);
+}
+
+body .main-sidebar .nav-treeview > .nav-item {
+  margin-left: 8px;
+}
+
+body .main-sidebar .nav-treeview > .nav-item > .nav-link {
+  border-radius: 8px;
+  font-size: 13px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+body .main-sidebar .nav-header {
+  color: #cbd5e1 !important;
+  opacity: 0.9;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 14px 6px 6px;
+}
+
+body .main-sidebar .user-panel {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  margin: 0 12px 8px !important;
+  padding-bottom: 12px !important;
+}
+
+body .main-sidebar .user-panel .info a {
+  color: var(--sb-text) !important;
+}
+
+#changelist-filter ul li a:hover {
+  text-decoration: underline;
+}
+
+/* Result count */
+.results p.paginator,
+#changelist .paginator {
+  padding: 8px 0;
+}

@@ -1,0 +1,317 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block content_title %}{% trans 'Dashboard' %}{% endblock %}
+
+{% block breadcrumbs %}
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+    <li class="breadcrumb-item">{% trans 'Dashboard' %}</li>
+  </ol>
+{% endblock %}
+
+{% block content %}
+  <div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+      <div>
+        <h4 class="mb-1">Analytics Overview</h4>
+        <p class="text-muted mb-0">Live counts and dynamic charts generated from your existing models.</p>
+      </div>
+    </div>
+    <div class="row mb-3">
+      {% for card in stat_cards %}
+        <div class="col-md-4 mb-3">
+          <div class="card shadow-sm text-center">
+            <div class="card-body">
+              <h6 class="card-title">{{ card.label }}</h6>
+              <h2 class="card-text">{{ card.value }}</h2>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="row">
+      <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">User Growth</h5>
+            <div class="chart-wrap" data-chart-height="320">
+              <canvas id="usersChart" height="320"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Poll Creation Trend</h5>
+            <div class="chart-wrap" data-chart-height="320">
+              <canvas id="pollsChart" height="320"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Subscription Status</h5>
+            <div class="chart-wrap chart-wrap-sm" data-chart-height="280">
+              <canvas id="subscriptionsChart" height="280"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Boost Status</h5>
+            <div class="chart-wrap chart-wrap-sm" data-chart-height="280">
+              <canvas id="boostsChart" height="280"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Revenue Split</h5>
+            <div class="chart-wrap chart-wrap-sm" data-chart-height="280">
+              <canvas id="revenueSplitChart" height="280"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 mb-4">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Monthly Revenue</h5>
+            <div class="chart-wrap chart-wrap-lg" data-chart-height="340">
+              <canvas id="monthlyRevenueChart" height="340"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if app_list %}
+      <div class="d-flex justify-content-between align-items-center mb-3 mt-2 flex-wrap gap-2">
+        <div>
+          <h4 class="mb-1">Management Tables</h4>
+          <p class="text-muted mb-0">Quick access for selected models in one clean table.</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12 mb-4">
+          <div class="card shadow-sm border-0 app-table-card">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <h5 class="mb-0">Selected Models</h5>
+              </div>
+              <span class="badge rounded-pill text-bg-light border">User Interests, Poll Boosts, Subscription Plans, Subscriptions, Topics, Activities</span>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 dashboard-table dashboard-table-featured">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Description</th>
+                      <th class="text-center">Add</th>
+                      <th class="text-end">Manage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for app in app_list %}
+                      {% for model in app.models %}
+                        {% if model.name == 'User interests' or model.name == 'Poll boosts' or model.name == 'Subscription plans' or model.name == 'Subscriptions' or model.name == 'Topics' or model.name == 'Activitys' or model.name == 'Activities' %}
+                          <tr>
+                            <td>
+                              <div class="fw-semibold">{{ model.name }}</div>
+                              <div class="text-muted small">{{ app.name }}</div>
+                            </td>
+                            <td class="text-muted small">
+                              {% if model.name == 'User interests' %}
+                                Saved interests selected by users.
+                              {% elif model.name == 'Poll boosts' %}
+                                Boosted poll campaigns and durations.
+                              {% elif model.name == 'Subscription plans' %}
+                                Available premium plan definitions.
+                              {% elif model.name == 'Subscriptions' %}
+                                User subscription records and status.
+                              {% elif model.name == 'Topics' %}
+                                Poll topic categories.
+                              {% elif model.name == 'Activitys' or model.name == 'Activities' %}
+                                User activity and timeline events.
+                              {% endif %}
+                            </td>
+                            <td class="text-center">
+                              {% if model.add_url %}
+                                <a href="{{ model.add_url }}" class="btn btn-sm btn-outline-success rounded-pill px-3">Add</a>
+                              {% else %}
+                                <span class="text-muted small">N/A</span>
+                              {% endif %}
+                            </td>
+                            <td class="text-end">
+                              {% if model.url %}
+                                <a href="{{ model.url }}" class="btn btn-sm btn-dark rounded-pill px-3">
+                                  {% if model.view_only %}View{% else %}Open{% endif %}
+                                </a>
+                              {% else %}
+                                <span class="text-muted small">Unavailable</span>
+                              {% endif %}
+                            </td>
+                          </tr>
+                        {% endif %}
+                      {% endfor %}
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const usersChartData = {{ users_chart_data|safe }};
+    const pollsChartData = {{ polls_chart_data|safe }};
+    const subscriptionsChartData = {{ subscriptions_chart_data|safe }};
+    const boostsChartData = {{ boosts_chart_data|safe }};
+    const monthlyRevenueData = {{ monthly_revenue_data|safe }};
+    const revenueSplitData = {{ revenue_split_data|safe }};
+
+    function buildChart(elementId, type, data, extraOptions = {}) {
+      const ctx = document.getElementById(elementId);
+      if (!ctx) {
+        return;
+      }
+
+      const wrapper = ctx.closest('.chart-wrap');
+      const fixedHeight = Number(wrapper?.dataset.chartHeight || ctx.getAttribute('height') || 320);
+      if (wrapper) {
+        wrapper.style.height = `${fixedHeight}px`;
+        wrapper.style.maxHeight = `${fixedHeight}px`;
+      }
+      ctx.style.height = `${fixedHeight}px`;
+      ctx.style.maxHeight = `${fixedHeight}px`;
+      ctx.height = fixedHeight;
+
+      new Chart(ctx, {
+        type,
+        data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          aspectRatio: 2,
+          animation: {
+            duration: 900,
+            easing: 'easeOutQuart'
+          },
+          plugins: {
+            legend: {
+              position: 'bottom'
+            }
+          },
+          ...extraOptions
+        }
+      });
+    }
+
+    buildChart('usersChart', 'line', usersChartData, {
+      plugins: { legend: { display: true, position: 'top' } },
+      scales: { y: { beginAtZero: true } }
+    });
+
+    buildChart('pollsChart', 'line', pollsChartData, {
+      plugins: { legend: { display: true, position: 'top' } },
+      scales: { y: { beginAtZero: true } }
+    });
+
+    buildChart('subscriptionsChart', 'doughnut', subscriptionsChartData, {
+      plugins: { legend: { position: 'bottom' } }
+    });
+
+    buildChart('boostsChart', 'pie', boostsChartData, {
+      plugins: { legend: { position: 'bottom' } }
+    });
+
+    buildChart('revenueSplitChart', 'doughnut', revenueSplitData, {
+      plugins: { legend: { position: 'bottom' } }
+    });
+
+    buildChart('monthlyRevenueChart', 'bar', monthlyRevenueData, {
+      plugins: { legend: { display: true, position: 'top' } },
+      scales: { y: { beginAtZero: true } }
+    });
+  </script>
+  <style>
+    .chart-wrap {
+      position: relative;
+      height: 320px !important;
+      max-height: 320px !important;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .chart-wrap-sm {
+      height: 280px !important;
+      max-height: 280px !important;
+    }
+
+    .chart-wrap-lg {
+      height: 340px !important;
+      max-height: 340px !important;
+    }
+
+    .app-table-card {
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .app-table-card .card-header {
+      background: linear-gradient(135deg, rgba(33, 37, 41, 0.96), rgba(52, 58, 64, 0.92));
+      color: #fff;
+      border-bottom: 0;
+      padding: 1rem 1.25rem;
+    }
+
+    .dashboard-table thead th {
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #6c757d;
+      background: #f8f9fa;
+      border-bottom-width: 1px;
+      padding: 0.9rem 1rem;
+    }
+
+    .dashboard-table tbody td {
+      padding: 0.95rem 1rem;
+      border-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .dashboard-table tbody tr:hover {
+      background: rgba(13, 110, 253, 0.04);
+    }
+
+    .dashboard-table-featured tbody td {
+      padding-top: 1.1rem;
+      padding-bottom: 1.1rem;
+    }
+
+    #usersChart,
+    #pollsChart,
+    #subscriptionsChart,
+    #boostsChart,
+    #revenueSplitChart,
+    #monthlyRevenueChart {
+      width: 100% !important;
+      display: block !important;
+    }
+  </style>
+{% endblock %}

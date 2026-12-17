@@ -1,0 +1,218 @@
+import os
+
+from dotenv import load_dotenv
+from rest_framework import status
+from rest_framework.decorators import APIView, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from django.shortcuts import get_object_or_404
+from django.db import transaction
+from django.conf import settings
+
+from votely_backend.api.response import ApiResponse
+from polls.models import Poll
+from .models import PollBoost
+from .serializers import PollBoostSerializer
+from django.utils import timezone
+import stripe
+
+load_dotenv()  # Load environment variables from .env file
+
+
+
+
+
+class BoostPollView(APIView):
+    """Boost a poll to increase visibility"""
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        """Create a boost for a poll"""
+        poll_id = request.data.get('poll_id')
+        duration_days = int(request.data.get('duration_days', 7))
+        payment_method = request.data.get('payment_method', 'stripe')  # Default to Stripe for now
+        price_calulation = request.data.get('price', duration_days * 1)  # Simple pricing: $1 per day of boost
+        
+        if not poll_id:
+            return ApiResponse.error(
+                message="poll_id is required",
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Validate poll exists and user owns it
+        poll = get_object_or_404(Poll, id=poll_id)
+        
+        if poll.user != request.user:
+            return ApiResponse.error(
+                message="You can only boost your own polls",
+                status_code=status.HTTP_403_FORBIDDEN
+            )
+        
+        # Check if poll already has active boost
+        # if hasattr(poll, 'boost') and poll.boost and poll.boost.is_active():
+        #     return ApiResponse.error(
+        #         message="This poll already has an active boost",
+        #         status_code=status.HTTP_400_BAD_REQUEST
+        #     )
+        
+        if payment_method == 'stripe':
+            stripe.api_key = os.getenv('STRIPE_SECRET_KEY')
+
+            try:
+                price_calulation = float(price_calulation)
+                if price_calulation <= 0:
+                    return ApiResponse.error(
+                        message="Price must be greater than 0",
+                        status_code=status.HTTP_400_BAD_REQUEST
+                    )
+
+                frontend_base = getattr(settings, 'FRONTEND_URL', None) or os.getenv('FRONTEND_URL', 'http://localhost:3000')
+
+                # Create a Stripe Checkout Session (hosted checkout page)
+                checkout_session = stripe.checkout.Session.create(
+                    mode='payment',
+                    payment_method_types=['card'],
+                    line_items=[
+                        {
+                            'price_data': {
+                                'currency': 'usd',
+                                'unit_amount': int(price_calulation * 100),
+                                'product_data': {
+                                    'name': f'Poll Boost ({duration_days} days)',
+                                    'description': f'Boost for poll #{poll_id}',
+                                },
+                            },
+                            'quantity': 1,
+                        }
+                    ],
+                    metadata={
+                        'poll_id': str(poll_id),
+                        'user_id': str(request.user.id),
+                        'duration_days': str(duration_days),
+                    },
+                    success_url=f"{frontend_base}/boost-success?session_id={{CHECKOUT_SESSION_ID}}",
+                    cancel_url=f"{frontend_base}/boost-cancelled",
+                )
+
+                return ApiResponse.success(
+                    data={
+                        'checkout_url': checkout_session.url,
+                        'session_id': checkout_session.id,
+                        'price': price_calulation,
+                        'duration_days': duration_days,
+                    },
+                    message="Stripe payment initiated",
+                    status_code=status.HTTP_200_OK
+                )
+            except stripe.error.StripeError as e:
+                return ApiResponse.error(
+                    message="Stripe payment failed",
+                    details=str(e),
+                    status_code=status.HTTP_400_BAD_REQUEST
+                )
+
+
+
+
+        try:
+            # apply boost immediately for simplicity - in production, you would typically wait for payment confirmation via webhook before activating the boost
+            with transaction.atomic():
+                # Create or update boost
+                boost, created = PollBoost.objects.update_or_create(
+                    poll=poll,
+                    defaults={
+                        'user': request.user,
+                        'boost_duration_days': duration_days,
+                        'status': 'active',
+                        'expires_at': timezone.now() + __import__('datetime').timedelta(days=duration_days)
+                    }
+                )
+                serializer = PollBoostSerializer(boost)
+                return ApiResponse.success(
+                    data=serializer.data,
+                    message="Poll boosted successfully",
+                    status_code=status.HTTP_201_CREATED
+                )
+        
+        except Exception as e:
+            return ApiResponse.error(
+                message="Error creating boost",
+                details=str(e),
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+    
+
+    def get(self, request, poll_id=None):
+        """Get boost details for a poll"""
+        if poll_id:
+            poll = get_object_or_404(Poll, id=poll_id)
+            
+            if hasattr(poll, 'boost') and poll.boost:
+                serializer = PollBoostSerializer(poll.boost)
+                return ApiResponse.success(
+                    data=serializer.data,
+                    message="Boost details retrieved",
+                    status_code=status.HTTP_200_OK
+                )
+            else:
+                return ApiResponse.error(
+                    message="No boost found for this poll",
+                    status_code=status.HTTP_404_NOT_FOUND
+                )
+        
+        # Get all boosts by user
+        user_boosts = PollBoost.objects.filter(user=request.user).order_by('-created_at')
+        serializer = PollBoostSerializer(user_boosts, many=True)
+        
+        return ApiResponse.success(
+            data=serializer.data,
+            message="User boosts retrieved",
+            status_code=status.HTTP_200_OK
+        )
+
+
+class CancelBoostView(APIView):
+    """Cancel an active boost"""
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request, poll_id):
+        """Cancel boost for a poll"""
+        poll = get_object_or_404(Poll, id=poll_id)
+        
+        # Check authorization
+        if poll.user != request.user:
+            return ApiResponse.error(
+                message="You can only cancel boosts on your own polls",
+                status_code=status.HTTP_403_FORBIDDEN
+            )
+        
+        if not hasattr(poll, 'boost') or not poll.boost:
+            return ApiResponse.error(
+                message="No boost found for this poll",
+                status_code=status.HTTP_404_NOT_FOUND
+            )
+        
+        boost = poll.boost
+        
+        if not boost.is_active():
+            return ApiResponse.error(
+                message="Boost is not active",
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            boost.expire_boost()
+            
+            serializer = PollBoostSerializer(boost)
+            
+            return ApiResponse.success(
+                data=serializer.data,
+                message="Boost cancelled successfully",
+                status_code=status.HTTP_200_OK
+            )
+        
+        except Exception as e:
+            return ApiResponse.error(
+                message="Error canceling boost",
+                details=str(e),
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )

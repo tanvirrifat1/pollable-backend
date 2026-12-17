@@ -1,0 +1,28 @@
+/* Force all Ads changelist columns visible (override DataTables responsive) */
+#result_list th,
+#result_list td,
+#result_list thead th,
+#result_list tbody td,
+#result_list tbody th {
+  display: table-cell !important;
+}
+
+/* Hide DataTables responsive expand control */
+#result_list .dtr-control {
+  display: none !important;
+}
+
+/* Remove DataTables dtr-hidden visibility override */
+#result_list .dtr-hidden {
+  display: table-cell !important;
+  visibility: visible !important;
+}
+
+/* Scrollable table on small screens */
+#changelist .results {
+  overflow-x: auto;
+}
+
+#result_list {
+  min-width: 700px;
+}

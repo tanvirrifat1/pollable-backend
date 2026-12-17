@@ -1,0 +1,162 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static jazzmin admin_urls %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .app-index-wrap {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .app-index-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+
+  .app-index-card__head {
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, #1976d2, #0d47a1);
+    color: #fff;
+  }
+
+  .app-index-card__title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .app-index-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .app-index-table thead th {
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .app-index-table tbody td {
+    padding: 1rem;
+    border-bottom: 1px solid #eef2f7;
+    vertical-align: middle;
+  }
+
+  .app-index-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .app-index-name {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .app-index-note {
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  .app-index-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .app-index-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .app-index-btn--open {
+    background: #111827;
+    color: #fff;
+  }
+
+  .app-index-btn--add {
+    background: #16a34a;
+    color: #fff;
+  }
+</style>
+{% endblock %}
+
+{% block content_title %}
+<h1>{{ app_list.0.name|default:_('Application') }}</h1>
+{% endblock %}
+
+{% block breadcrumbs %}
+<ol class="breadcrumb float-sm-right">
+  <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+  <li class="breadcrumb-item active">{{ app_list.0.name|default:_('Application') }}</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="app-index-wrap">
+  {% for app in app_list %}
+  <section class="app-index-card">
+    <div class="app-index-card__head">
+      <h2 class="app-index-card__title">{{ app.name }}</h2>
+    </div>
+
+    <div class="table-responsive">
+      <table class="app-index-table">
+        <thead>
+          <tr>
+            <th>{% trans 'Model' %}</th>
+            <th>{% trans 'Details' %}</th>
+            <th>{% trans 'Actions' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for model in app.models %}
+          <tr>
+            <td>
+              <div class="app-index-name">{{ model.name }}</div>
+              <div class="app-index-note">{{ app.name }}</div>
+            </td>
+            <td>
+              <span class="app-index-note">
+                {% if model.perms.change %}
+                  {% trans 'Manage records and review existing entries.' %}
+                {% else %}
+                  {% trans 'Read-only access.' %}
+                {% endif %}
+              </span>
+            </td>
+            <td>
+              <div class="app-index-actions">
+                {% if model.admin_url %}
+                <a class="app-index-btn app-index-btn--open" href="{{ model.admin_url }}">{% trans 'Open' %}</a>
+                {% endif %}
+                {% if model.add_url %}
+                <a class="app-index-btn app-index-btn--add" href="{{ model.add_url }}">{% trans 'Add' %}</a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="app-index-note">{% trans 'No models available.' %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

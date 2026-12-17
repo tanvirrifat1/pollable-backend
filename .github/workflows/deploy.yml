@@ -1,0 +1,111 @@
+name: Deploy Django Project
+
+# Trigger deployment on push to your branch
+on:
+  push:
+    branches:
+      - main  # Update if your branch is different
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1️⃣ Checkout repository
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # 2️⃣ Setup Python 3.12.3
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.12.3
+
+      # 3️⃣ Setup SSH agent to connect to server
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.SERVER_KEY }}
+
+      # 4️⃣ Add server to known_hosts
+      - name: Add server to known_hosts
+        run: |
+            mkdir -p $HOME/.ssh
+            ssh-keyscan -H ${{ secrets.SERVER_IP }} >> $HOME/.ssh/known_hosts || true
+
+      # 5️⃣ Pull latest code on server (AUTO MERGE SAFE)
+      - name: Update code on server
+        run: |
+          ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }} "
+            cd /root/backend/votely_backend || exit
+
+            echo '📌 Fetching latest code...'
+            git fetch origin main
+
+            echo '📌 Ensuring main branch is checked out...'
+            git checkout main || git checkout -b main origin/main
+
+            echo '📌 Checking for local changes...'
+            if [ -n \"$(git status --porcelain)\" ]; then
+              echo '⚠️ Local changes detected. Stashing...'
+              git stash -u
+            fi
+
+            echo '📌 Trying to merge latest code...'
+            git merge origin/main || {
+              echo '❌ Merge conflict detected. Resetting to remote branch...'
+              git merge --abort
+              git reset --hard origin/main
+            }
+
+            echo '📌 Restoring local stash if exists...'
+            git stash pop 2>/dev/null || echo 'No stash to apply'
+          "
+
+      # 6️⃣ Install dependencies inside server venv
+      - name: Install dependencies on server
+        run: |
+          ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }} "
+            python3.12 -m venv /root/backend/venv || true
+            source /root/backend/venv/bin/activate
+            pip install --upgrade pip
+            cd /root/backend/votely_backend
+            pip install -r /root/backend/votely_backend/requirements.txt
+          "
+
+      # 7️⃣ Apply Django migrations
+      - name: Apply migrations
+        run: |
+          ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }} "
+            source /root/backend/venv/bin/activate
+            cd /root/backend/votely_backend
+            python /root/backend/votely_backend/manage.py migrate --noinput
+          "
+
+      # 8️⃣ Collect static files
+      - name: Collect static files
+        run: |
+          ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }} "
+            source /root/backend/venv/bin/activate
+            cd /root/backend/votely_backend
+            python /root/backend/votely_backend/manage.py collectstatic --noinput
+          "
+
+      # 9️⃣ Restart systemd services (uvicorn, celery, nginx)
+      - name: Restart services
+        run: |
+          ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }} "
+            sudo systemctl daemon-reload
+            sudo systemctl restart uvicorn
+            sudo systemctl restart nginx
+          "
+
+
+      # 🔟 Optional: verify service status
+      - name: Verify services
+        run: |
+          ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }} "
+            sudo systemctl status uvicorn --no-pager
+            sudo systemctl status nginx --no-pager
+          "
+

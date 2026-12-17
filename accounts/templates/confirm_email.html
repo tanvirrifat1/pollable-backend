@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Email Verification - Parent Bridge</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: #e9ebef;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    table {
+        border-spacing: 0;
+        width: 100%;
+    }
+    .wrapper {
+        width: 100%;
+        background: #e9ebef;
+        padding: 50px 0;
+    }
+    .container {
+        max-width: 750px; /* <<< WIDER EMAIL CARD */
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+    }
+    .header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        padding: 50px 20px; /* More height */
+        text-align: center;
+        color: #ffffff;
+    }
+    .header h1 {
+        margin: 0 0 10px;
+        font-size: 32px;
+        font-weight: 700;
+    }
+    .header .subtitle {
+        font-size: 17px;
+        opacity: 0.95;
+    }
+    .content {
+        padding: 50px 45px; /* More spacing inside */
+        color: #333;
+        line-height: 1.8;
+        font-size: 16px;
+    }
+    .greeting {
+        font-size: 22px;
+        margin-bottom: 25px;
+        color: #2c3e50;
+        font-weight: 600;
+    }
+    .otp-box {
+        text-align: center;
+        padding: 35px;
+        border-radius: 14px;
+        background: #f8faff;
+        border: 2px solid #667eea;
+        margin: 40px 0;
+    }
+    .otp-label {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #2c3e50;
+    }
+    .otp-code {
+        font-size: 48px;
+        font-weight: 700;
+        letter-spacing: 14px;
+        color: #667eea;
+        padding: 18px 30px;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 2px dashed #667eea;
+        display: inline-block;
+        margin-bottom: 12px;
+    }
+    .footer {
+        background: #2c3e50;
+        padding: 40px;
+        text-align: center;
+        color: #ecf0f1;
+        font-size: 15px;
+    }
+    .footer a {
+        color: #74c0fc !important;
+        text-decoration: none !important;
+    }
+    .footer-note {
+        margin-top: 25px;
+        border-top: 1px solid #34495e;
+        padding-top: 18px;
+        opacity: 0.85;
+        font-size: 13px;
+    }
+
+    @media only screen and (max-width: 600px) {
+        .container {
+            max-width: 95%;
+        }
+        .content {
+            padding: 30px;
+        }
+        .otp-code {
+            font-size: 34px;
+            letter-spacing: 8px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+<table class="container">
+
+    <!-- HEADER -->
+    <tr>
+        <td class="header">
+            <h1>Email Verification</h1>
+            <div class="subtitle">Secure your Parent Bridge account</div>
+        </td>
+    </tr>
+
+    <!-- CONTENT -->
+    <tr>
+        <td class="content">
+
+            <div class="greeting">Hello there!</div>
+
+            <p>
+                Thank you for joining <strong>Parent Bridge</strong>!  
+                To complete your registration, please verify your email by using the OTP code below.
+            </p>
+
+            <!-- OTP BOX -->
+            <div class="otp-box">
+                <div class="otp-label">Your Verification Code</div>
+                <div class="otp-code">{{ OTP }}</div>
+                <div style="color:#7f8c8d; font-size:14px; margin-top:10px;">
+                    This code will expire in 5 minutes.
+                </div>
+            </div>
+
+            <p>
+                If you didn’t request this, you can safely ignore the email.  
+                Your account will remain secure.
+            </p>
+
+        </td>
+    </tr>
+
+    <!-- FOOTER -->
+    <tr>
+        <td class="footer">
+            <h3 style="margin-bottom:12px;">Thanks for choosing Parent Bridge!</h3>
+            <p>We're excited to have you with us.</p>
+
+            <div class="footer-note">
+                <p>This is an automated message sent for email verification.</p>
+                <p>
+                    <a href="#">Privacy Policy</a> •
+                    <a href="#">Terms of Service</a> •
+                    <a href="#">Contact Support</a>
+                </p>
+            </div>
+        </td>
+    </tr>
+
+</table>
+</div>
+
+</body>
+</html>
